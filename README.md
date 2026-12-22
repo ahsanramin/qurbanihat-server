@@ -1,0 +1,29 @@
+# QurbaniHat Server
+
+NestJS + TypeScript backend for the QurbaniHat livestock booking platform.
+
+## Live URL
+To be added after deployment.
+
+## Key Features
+- Animals API with search, type filter and price sort (`GET /animals`)
+- Animal details API (`GET /animals/:id`)
+- Better Auth email/password and Google login (`/api/auth/*`)
+- Health endpoint (`GET /health`)
+
+## Tech Stack
+NestJS, TypeScript, Express, Better Auth
+
+## NPM Packages
+@nestjs/common, @nestjs/core, @nestjs/platform-express, better-auth, express, rxjs
+
+## Run Locally
+```bash
+npm install
+cp .env.example .env
+npm run build
+npm start
+```
+
+## Environment
+`PORT`, `CLIENT_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
