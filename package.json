@@ -22,5 +22,8 @@
     "ts-node": "^10.9.2",
     "typescript": "^5.9.0"
   },
-  "description": "QurbaniHat NestJS backend"
+  "description": "QurbaniHat NestJS backend",
+  "engines": {
+    "node": "22.x"
+  }
 }
