@@ -29,7 +29,20 @@ export async function createAuthHandler() {
     if (!dbName) {
       try { dbName = new URL(uri).pathname.replace(/^\//, ""); } catch { dbName = ""; }
     }
-    database = mongodbAdapter(client.db(dbName || "qurbanihat"));
+    const db = client.db(dbName || "qurbanihat");
+    // Pre-create Better Auth collections/indexes so first signup on a fresh
+    // database does not fail during lazy index creation.
+    for (const name of ["user", "session", "account", "verification"]) {
+      await db.createCollection(name).catch(() => undefined);
+    }
+    await Promise.all([
+      db.collection("user").createIndex({ email: 1 }, { unique: true }),
+      db.collection("session").createIndex({ token: 1 }, { unique: true }),
+      db.collection("session").createIndex({ userId: 1 }),
+      db.collection("account").createIndex({ userId: 1 }),
+      db.collection("verification").createIndex({ identifier: 1 }),
+    ]).catch((e) => console.error("auth index setup", e?.message));
+    database = mongodbAdapter(db, { client, transaction: false });
   } else {
     const { memoryAdapter } = await esmImport("better-auth/adapters/memory");
     database = memoryAdapter({ user: [], session: [], account: [], verification: [] });
@@ -55,6 +68,7 @@ export async function createAuthHandler() {
     baseURL,
     trustedOrigins,
     emailAndPassword: { enabled: true },
+    logger: { level: "error" },
     socialProviders: process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? {
       google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET },
     } : {},
