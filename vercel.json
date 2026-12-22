@@ -5,13 +5,7 @@
       "src": "api/index.ts",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": [
-          "node_modules/better-auth/**",
-          "node_modules/@better-auth/**",
-          "node_modules/better-call/**",
-          "node_modules/@better-fetch/**",
-          "node_modules/better-sqlite3/**"
-        ]
+        "includeFiles": ["node_modules/**"]
       }
     }
   ],
