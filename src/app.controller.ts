@@ -5,7 +5,7 @@ import animals from "./animals.json";
 export class AppController {
   @Get() root(@Res() res: any) { return res.type("text/html").send(landingHtml(animals.length)); }
   @Get("docs") docs(@Res() res: any) { return res.type("text/html").send(landingHtml(animals.length)); }
-  @Get("health") health() { return { status: "ok" }; }
+  @Get("health") health() { return { status: "ok", database: process.env.MONGODB_URI ? "mongodb" : "memory-fallback" }; }
   @Get("animals") list(@Query("sort") sort?: string, @Query("type") type?: string, @Query("search") search?: string) {
     let result = [...animals] as any[];
     if (type && type !== "All") result = result.filter(a => a.type === type);

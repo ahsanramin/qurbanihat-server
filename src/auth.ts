@@ -1,5 +1,6 @@
 // Direct import so Vercel file tracing bundles zod (better-auth needs it at runtime).
 import "zod";
+import { MongoClient } from "mongodb";
 // better-auth is ESM-only, but this NestJS server compiles to CommonJS.
 // A static import becomes require("better-auth"), which crashes on Node
 // versions without require(esm) support (Vercel FUNCTION_INVOCATION_FAILED).
@@ -10,9 +11,29 @@ const esmImport = new Function("specifier", "return import(specifier)") as (
 
 export async function createAuthHandler() {
   const { betterAuth } = await esmImport("better-auth");
-  const { memoryAdapter } = await esmImport("better-auth/adapters/memory");
   const { toNodeHandler } = await esmImport("better-auth/node");
-  const db: Record<string, any[]> = { user: [], session: [], account: [], verification: [] };
+  // Persistent auth storage: MongoDB when MONGODB_URI is set in the
+  // environment (entered by the owner in Vercel, never in code/chat).
+  // Without it, fall back to in-memory so the site still boots; accounts
+  // then reset on serverless recycle.
+  let database: any;
+  const uri = process.env.MONGODB_URI;
+  if (uri) {
+    const { mongodbAdapter } = await esmImport("better-auth/adapters/mongodb");
+    const g = globalThis as any;
+    if (!g.__qurbanihatMongo) {
+      g.__qurbanihatMongo = new MongoClient(uri).connect();
+    }
+    const client: MongoClient = await g.__qurbanihatMongo;
+    let dbName = process.env.MONGODB_DB || "";
+    if (!dbName) {
+      try { dbName = new URL(uri).pathname.replace(/^\//, ""); } catch { dbName = ""; }
+    }
+    database = mongodbAdapter(client.db(dbName || "qurbanihat"));
+  } else {
+    const { memoryAdapter } = await esmImport("better-auth/adapters/memory");
+    database = memoryAdapter({ user: [], session: [], account: [], verification: [] });
+  }
   // Auth is reached through the client origin (Next.js rewrites /api/auth/* to
   // this server), so Better Auth's public base URL MUST be the client origin.
   // If baseURL is the server origin, Google redirects the OAuth callback to
@@ -29,7 +50,7 @@ export async function createAuthHandler() {
     ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
   ]));
   const auth = betterAuth({
-    database: memoryAdapter(db),
+    database,
     secret: process.env.BETTER_AUTH_SECRET || "qurbanihat-dev-secret-change-in-production-32chars",
     baseURL,
     trustedOrigins,
