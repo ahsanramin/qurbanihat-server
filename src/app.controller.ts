@@ -1,8 +1,10 @@
-import { Controller, Get, Param, Query, NotFoundException } from "@nestjs/common";
+import { Controller, Get, Header, Param, Query, NotFoundException } from "@nestjs/common";
+import { landingHtml } from "./landing";
 import animals from "./animals.json";
 @Controller()
 export class AppController {
-  @Get() root() { return { name: "QurbaniHat Server", status: "ok", animals: animals.length }; }
+  @Get() @Header("Content-Type", "text/html; charset=utf-8") root() { return landingHtml(animals.length); }
+  @Get("docs") @Header("Content-Type", "text/html; charset=utf-8") docs() { return landingHtml(animals.length); }
   @Get("health") health() { return { status: "ok" }; }
   @Get("animals") list(@Query("sort") sort?: string, @Query("type") type?: string, @Query("search") search?: string) {
     let result = [...animals] as any[];
