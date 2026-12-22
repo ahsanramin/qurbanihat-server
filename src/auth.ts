@@ -68,6 +68,20 @@ export async function createAuthHandler() {
     baseURL,
     trustedOrigins,
     emailAndPassword: { enabled: true },
+    // Manual (email/password) users have emailVerified=false because this
+    // assignment has no email verification. Without this, signing in with
+    // Google using the same email fails with error=account_not_linked:
+    // Better Auth refuses implicit linking when the local email is
+    // unverified. Google is a trusted provider (it verifies emails), so
+    // allow linking it to the existing manual account; Better Auth then
+    // marks the user emailVerified=true after linking.
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google"],
+        requireLocalEmailVerified: false,
+      },
+    },
     logger: { level: "error" },
     socialProviders: process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? {
       google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET },
