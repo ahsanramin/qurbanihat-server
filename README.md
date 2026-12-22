@@ -27,3 +27,9 @@ npm start
 
 ## Environment
 `PORT`, `CLIENT_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+
+## API
+- GET /animals?sort=price-asc|price-desc&type=Cow&search=deshi
+- GET /animals/:id
+- POST /api/auth/sign-up/email
+- POST /api/auth/sign-in/email
