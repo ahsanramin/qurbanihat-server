@@ -38,3 +38,12 @@ export function getAuth(): Promise<any> {
 }
 
 export { dynamicImport };
+
+// Vercel file-tracing hint (never executed): the dynamic import() above is
+// invisible to @vercel/nft, so without these requires better-auth is left
+// out of the function bundle (Cannot find package 'better-auth').
+if (process.env.__VERCEL_TRACE_BETTER_AUTH__) {
+  require("better-auth");
+  require("better-auth/adapters/memory");
+  require("better-auth/node");
+}
