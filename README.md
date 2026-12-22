@@ -28,6 +28,13 @@ npm start
 ## Environment
 `PORT`, `CLIENT_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
 
+Auth runs through the client origin (the client proxies `/api/auth/*` to this
+server), so in production set both `CLIENT_URL` and `BETTER_AUTH_URL` to the
+client origin (e.g. `https://qurbanihat-client.vercel.app`), never the server
+origin — otherwise Google's OAuth callback lands on the server domain and
+fails with `state_mismatch`. Google Cloud authorized redirect URI:
+`https://qurbanihat-client.vercel.app/api/auth/callback/google`.
+
 ## API
 - GET /animals?sort=price-asc|price-desc&type=Cow&search=deshi
 - GET /animals/:id
