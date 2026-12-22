@@ -1,1 +1,19 @@
-{"builds":[{"src":"api/index.ts","use":"@vercel/node"}],"routes":[{"dest":"api/index.ts","src":"/(.*)"}],"version":2}
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/index.ts",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": [
+          "node_modules/better-auth/**",
+          "node_modules/@better-auth/**",
+          "node_modules/better-call/**",
+          "node_modules/@better-fetch/**",
+          "node_modules/better-sqlite3/**"
+        ]
+      }
+    }
+  ],
+  "routes": [{ "src": "/(.*)", "dest": "api/index.ts" }]
+}
