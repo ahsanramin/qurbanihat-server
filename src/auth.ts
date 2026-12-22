@@ -29,7 +29,7 @@ export async function createAuthHandler() {
     if (!dbName) {
       try { dbName = new URL(uri).pathname.replace(/^\//, ""); } catch { dbName = ""; }
     }
-    const db = client.db(dbName || "qurbanihat");
+    const db = client.db(dbName || "qurbaniHat");
     // Pre-create Better Auth collections/indexes so first signup on a fresh
     // database does not fail during lazy index creation.
     for (const name of ["user", "session", "account", "verification"]) {

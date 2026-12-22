@@ -14,7 +14,7 @@ export class AppController {
       const client = await new MongoClient(uri).connect();
       let dbName = process.env.MONGODB_DB || "";
       if (!dbName) { try { dbName = new URL(uri).pathname.replace(/^\//, ""); } catch { dbName = ""; } }
-      const db = client.db(dbName || "qurbanihat");
+      const db = client.db(dbName || "qurbaniHat");
       const collections = (await db.listCollections().toArray()).map(c => c.name);
       const r = await db.collection("user").insertOne({ name: "healthcheck", email: `health-${Date.now()}@example.com`, emailVerified: false, createdAt: new Date(), updatedAt: new Date() });
       await db.collection("user").deleteOne({ _id: r.insertedId });
