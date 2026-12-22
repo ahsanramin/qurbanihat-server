@@ -1,3 +1,5 @@
+// Direct import so Vercel file tracing bundles zod (better-auth needs it at runtime).
+import "zod";
 // better-auth is ESM-only, but this NestJS server compiles to CommonJS.
 // A static import becomes require("better-auth"), which crashes on Node
 // versions without require(esm) support (Vercel FUNCTION_INVOCATION_FAILED).
